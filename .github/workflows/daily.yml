@@ -8,6 +8,9 @@ on:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # re-enable this workflow
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
@@ -24,3 +27,10 @@ jobs:
           STAYUP_API_URL: ${{ secrets.STAYUP_API_URL }}
           STAYUP_API_KEY: ${{ secrets.STAYUP_API_KEY }}
         run: python fetch_trending.py
+
+      # GitHub disables scheduled workflows after 60 days without repository activity.
+      - name: Keep the schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily.yml/enable"
